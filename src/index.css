@@ -533,6 +533,185 @@
   .safe-top    { padding-top: max(0px, env(safe-area-inset-top)); }
 }
 
+/* ─── Hero-Specific Animations ───────────────────────────────────────────── */
+
+/* Stagger-aware entrance: child elements slide up with opacity */
+@keyframes hero-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) skewY(1.5deg);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) skewY(0deg);
+    filter: blur(0px);
+  }
+}
+
+/* Soft fade-in for supporting copy */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Horizontal slide in from left */
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Soft scale entrance for cards */
+@keyframes card-reveal {
+  from { opacity: 0; transform: scale(0.96) translateY(12px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Pulsing glow halo */
+@keyframes halo-breathe {
+  0%, 100% { opacity: 0.4; transform: scale(0.96); }
+  50%       { opacity: 0.75; transform: scale(1.04); }
+}
+
+/* Rotating outer ring  */
+@keyframes ring-orbit {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Counter-rotating inner ring */
+@keyframes ring-orbit-rev {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(-360deg); }
+}
+
+/* Scan-line sweep used on hero card */
+@keyframes scan-line {
+  from { transform: translateY(-100%); opacity: 0; }
+  60%  { opacity: 0.5; }
+  to   { transform: translateY(400%); opacity: 0; }
+}
+
+/* Number count-up glow tick */
+@keyframes count-tick {
+  0%  { color: #fbbf24; }
+  40% { color: #fff; }
+  100%{ color: #fbbf24; }
+}
+
+/* CTA button shimmer sweep */
+@keyframes btn-sweep {
+  from { left: -100%; }
+  to   { left: 150%; }
+}
+
+/* Floating badge up-down  */
+@keyframes badge-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%       { transform: translateY(-10px) rotate(1deg); }
+}
+@keyframes badge-float-alt {
+  0%, 100% { transform: translateY(0) rotate(2deg); }
+  50%       { transform: translateY(-8px) rotate(-1deg); }
+}
+
+/* Particle scatter  */
+@keyframes particle-rise {
+  0%   { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  25%  { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(var(--tx, 20px), -80px) scale(0.1); }
+}
+
+/* Horizontal marquee for lore strip */
+@keyframes marquee-left {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ─── Hero Animation Utility Classes ─────────────────────────────────────── */
+.animate-hero-word      { animation: hero-word-in 0.65s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-fade-up        { animation: fade-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-slide-in-left  { animation: slide-in-left 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-card-reveal    { animation: card-reveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-halo-breathe   { animation: halo-breathe 4s ease-in-out infinite; }
+.animate-ring-orbit     { animation: ring-orbit 28s linear infinite; }
+.animate-ring-orbit-rev { animation: ring-orbit-rev 20s linear infinite; }
+.animate-badge-float    { animation: badge-float 5s ease-in-out infinite; }
+.animate-badge-float-alt{ animation: badge-float-alt 4.5s ease-in-out infinite; }
+.animate-marquee-left   { animation: marquee-left 30s linear infinite; }
+
+/* Delay helpers */
+.delay-100  { animation-delay: 0.10s; }
+.delay-150  { animation-delay: 0.15s; }
+.delay-200  { animation-delay: 0.20s; }
+.delay-250  { animation-delay: 0.25s; }
+.delay-300  { animation-delay: 0.30s; }
+.delay-350  { animation-delay: 0.35s; }
+.delay-400  { animation-delay: 0.40s; }
+.delay-500  { animation-delay: 0.50s; }
+.delay-600  { animation-delay: 0.60s; }
+.delay-700  { animation-delay: 0.70s; }
+.delay-800  { animation-delay: 0.80s; }
+.delay-900  { animation-delay: 0.90s; }
+
+/* ─── Hero Surface Tokens ─────────────────────────────────────────────────── */
+
+/* Frosted dark panel used in hero HUD card */
+.hero-glass {
+  background: rgba(14, 11, 22, 0.75);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+/* Thin accent rule with orange fade */
+.hero-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 122, 26, 0.6) 40%, rgba(255, 193, 100, 0.4) 60%, transparent 100%);
+}
+
+/* Primary CTA with built-in shimmer pseudo */
+.btn-hero-cta {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ff7a1a 0%, #ea580c 45%, #c2410c 100%);
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 0 0 1px rgba(255,122,26,0.3),
+    0 4px 20px rgba(255, 90, 0, 0.5),
+    0 12px 40px rgba(220, 65, 0, 0.3),
+    inset 0 1px 0 rgba(255,255,255,0.28);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+.btn-hero-cta::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 50%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.18) 50%, transparent 100%);
+  transform: skewX(-20deg);
+  left: -100%;
+  transition: none;
+}
+.btn-hero-cta:hover::after {
+  animation: btn-sweep 0.55s ease-out forwards;
+}
+.btn-hero-cta:hover {
+  box-shadow:
+    0 0 0 1px rgba(255,160,80,0.5),
+    0 6px 28px rgba(255, 90, 0, 0.65),
+    0 16px 50px rgba(220, 65, 0, 0.4),
+    inset 0 1px 0 rgba(255,255,255,0.3);
+  transform: translateY(-2px);
+}
+.btn-hero-cta:active {
+  transform: translateY(0);
+}
+
 /* ─── Accessibility & Reduced Motion ─────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

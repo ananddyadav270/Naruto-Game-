@@ -1,25 +1,15 @@
 import React from 'react';
 import {
-  ArrowDown,
   ArrowRight,
   Award,
   Check,
-  ChevronRight,
-  Compass,
-  Crosshair,
+  ChevronDown,
   Flame,
-  Gamepad2,
   Lock,
   Play,
   RotateCcw,
-  Scroll,
-  Shield,
   Sparkles,
-  Star,
-  Swords,
-  Target,
   Trophy,
-  User,
   Zap,
 } from 'lucide-react';
 import { getAvatarById } from '../data/avatars';
@@ -48,6 +38,18 @@ interface HomeScreenProps {
   onOpenVictory: () => void;
 }
 
+/* ─── Ambient particle dots for hero ──────────────────────────────────────── */
+const PARTICLES = [
+  { cx: '12%',  cy: '28%', size: 2, delay: '0s',    dur: '7s',  color: '#ff7a1a' },
+  { cx: '88%',  cy: '18%', size: 1.5, delay: '1.3s', dur: '9s',  color: '#fbbf24' },
+  { cx: '72%',  cy: '74%', size: 2.5, delay: '0.6s', dur: '8s',  color: '#ef4444' },
+  { cx: '23%',  cy: '65%', size: 1,   delay: '2.1s', dur: '11s', color: '#ff7a1a' },
+  { cx: '55%',  cy: '12%', size: 1.5, delay: '3.4s', dur: '10s', color: '#fbbf24' },
+  { cx: '40%',  cy: '85%', size: 1,   delay: '1.8s', dur: '6s',  color: '#f97316' },
+  { cx: '94%',  cy: '55%', size: 2,   delay: '0.4s', dur: '12s', color: '#fbbf24' },
+  { cx: '7%',   cy: '50%', size: 1.5, delay: '2.7s', dur: '8s',  color: '#ef4444' },
+];
+
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   profile,
   progress,
@@ -57,530 +59,772 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onRequestReset,
   onOpenVictory,
 }) => {
-  const hasProgress = progress.completedLevels.length > 0 || progress.highestUnlockedLevel > 1;
-  const activeLevel = progress.highestUnlockedLevel;
-  const activeStage = getStageForLevel(activeLevel);
-  const completedCount = progress.completedLevels.length;
+  const hasProgress     = progress.completedLevels.length > 0 || progress.highestUnlockedLevel > 1;
+  const activeLevel     = progress.highestUnlockedLevel;
+  const activeStage     = getStageForLevel(activeLevel);
+  const completedCount  = progress.completedLevels.length;
   const percentComplete = Math.round((completedCount / 50) * 100);
-  const rank = getShinobiRank(completedCount);
-  const accent = getAccentClasses(profile.accentId);
-  const activeAvatar = getAvatarById(profile.avatarId);
+  const rank            = getShinobiRank(completedCount);
+  const accent          = getAccentClasses(profile.accentId);
+  const activeAvatar    = getAvatarById(profile.avatarId);
 
   const animatedScore = useAnimatedNumber(progress.totalScore);
   const animatedCoins = useAnimatedNumber(progress.totalCoins);
-  const animatedGems = useAnimatedNumber(progress.totalGems);
+  const animatedGems  = useAnimatedNumber(progress.totalGems);
 
-  const scrollToTrials = () => {
-    const el = document.getElementById('progression-map-heading');
-    el?.scrollIntoView({ behavior: 'smooth' });
+  const scrollToMap = () => {
+    document.getElementById('trial-map')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
     <div className="w-full">
-      {/* ═══════════════════════════════════════════════════════════════════════
-          CINEMATIC ANIME GAMING HERO – EDITORIAL COMPOSITION
-         ═══════════════════════════════════════════════════════════════════════ */}
-      <section className="relative min-h-[600px] lg:min-h-[740px] overflow-hidden border-b border-orange-500/20 flex flex-col justify-between">
-        {/* ── Layer 1: Environmental Background & Atmospheric Effects ── */}
-        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-          {/* Scenic Hidden Leaf Village Backdrop */}
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          HERO — CINEMATIC EDITORIAL COMPOSITION
+         ═══════════════════════════════════════════════════════════════════ */}
+      <section
+        className="relative overflow-hidden"
+        style={{ minHeight: 'clamp(640px, 92vh, 820px)' }}
+        aria-label="Naruto Ultimate Quiz – Hero"
+      >
+
+        {/* ── BG Layer 1: Atmospheric Village Backdrop ─────────────────── */}
+        <div className="pointer-events-none absolute inset-0 z-0">
           <ImageWithFallback
             src="/src/assets/images/konoha_hero_backdrop_1795346401696.jpg"
-            alt="Konohagakure Hidden Leaf Village"
-            className="h-full w-full object-cover object-center scale-105 opacity-30 filter blur-[0.5px]"
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-[0.22]"
           />
-
-          {/* Cinematic Vignette & Lighting Gradients */}
+          {/* Deep cinematic grade — no flat overlay */}
           <div
             className="absolute inset-0"
             style={{
-              background:
-                'linear-gradient(90deg, #0e0c14 0%, rgba(14,12,20,0.92) 35%, rgba(14,12,20,0.7) 65%, rgba(20,13,26,0.85) 100%)',
+              background: [
+                'radial-gradient(ellipse 85% 70% at 68% 38%, rgba(255,90,0,0.11) 0%, transparent 60%)',
+                'linear-gradient(108deg, #0a0812 0%, rgba(10,8,18,0.82) 42%, rgba(16,10,22,0.6) 70%, #0d0917 100%)',
+                'linear-gradient(180deg, rgba(10,8,18,0.5) 0%, transparent 55%, rgba(10,8,18,0.98) 100%)',
+              ].join(', '),
             }}
           />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(14,12,20,0.4) 0%, transparent 40%, #0e0c14 98%)',
-            }}
-          />
-
-          {/* Right-Wing Fiery Chakra Aura */}
-          <div
-            className="absolute -top-20 -right-20 h-[580px] w-[580px] rounded-full opacity-35 blur-[120px]"
-            style={{
-              background: 'radial-gradient(circle, #ff6a00 0%, #dc2626 50%, transparent 70%)',
-            }}
-          />
-
-          {/* Subtle Background Japanese Calligraphy Watermark */}
-          <div className="absolute top-12 right-6 lg:right-24 select-none opacity-[0.06] font-display text-[140px] lg:text-[220px] font-black text-white leading-none pointer-events-none tracking-tighter">
-            火之意志
-          </div>
         </div>
 
-        {/* ── Layer 2: Main Hero Content (Asymmetrical Editorial Grid) ── */}
-        <div className="relative z-10 mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* ── LEFT COLUMN: TITLE & TACTICAL CONSOLE (7 cols) ── */}
-            <div className="lg:col-span-7 space-y-6 text-left">
-              {/* Mission Rank & Village Header */}
-              <div className="flex flex-wrap items-center gap-2.5">
-                <div className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500/20 to-amber-500/10 border border-orange-500/35 px-3 py-1.5 backdrop-blur-md">
-                  <KonohaLeafSymbol size={16} className="text-orange-400 drop-shadow" />
-                  <span className="font-mono text-xs font-bold uppercase tracking-widest text-orange-300">
-                    S-RANK SHINOBI EXAM · 50 TRIALS
-                  </span>
-                </div>
+        {/* ── BG Layer 2: Ambient SVG Particles ───────────────────────── */}
+        <svg
+          className="pointer-events-none absolute inset-0 z-0 w-full h-full"
+          aria-hidden="true"
+          style={{ opacity: 0.55 }}
+        >
+          {PARTICLES.map((p, i) => (
+            <circle
+              key={i}
+              cx={p.cx}
+              cy={p.cy}
+              r={p.size}
+              fill={p.color}
+              style={{
+                animation: `ember-drift ${p.dur} ${p.delay} linear infinite`,
+                transformOrigin: `${p.cx} ${p.cy}`,
+              }}
+            />
+          ))}
+        </svg>
 
-                <div className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-white/5 border border-white/10 px-3 py-1.5 text-xs font-mono font-semibold text-white/60">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>WILL OF FIRE INITIATIVE</span>
-                </div>
+        {/* ── BG Layer 3: Japanese Calligraphy Watermark ───────────────── */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute right-0 top-1/2 -translate-y-1/2 font-display font-black text-white leading-none tracking-tighter"
+          style={{
+            fontSize: 'clamp(120px, 20vw, 260px)',
+            opacity: 0.028,
+            writingMode: 'vertical-rl',
+            textOrientation: 'mixed',
+            letterSpacing: '-0.04em',
+            right: '-0.05em',
+          }}
+        >
+          火影
+        </div>
+
+        {/* ── MAIN CONTENT ─────────────────────────────────────────────── */}
+        <div className="relative z-10 mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-10 xl:px-12 flex flex-col h-full"
+          style={{ minHeight: 'clamp(640px, 92vh, 820px)' }}>
+
+          <div className="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_420px] xl:grid-cols-[1fr_460px] gap-6 lg:gap-10 items-center pt-10 sm:pt-12 lg:pt-16 pb-0">
+
+            {/* ── LEFT: EDITORIAL TEXT COLUMN ──────────────────────────── */}
+            <div className="flex flex-col gap-5 lg:gap-6">
+
+              {/* Pre-title eyebrow */}
+              <div
+                className="animate-slide-in-left delay-100 flex items-center gap-3 w-fit"
+              >
+                <span
+                  className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5"
+                  style={{
+                    background: 'rgba(255,122,26,0.12)',
+                    border: '1px solid rgba(255,122,26,0.28)',
+                    backdropFilter: 'blur(12px)',
+                  }}
+                >
+                  <KonohaLeafSymbol size={13} className="text-orange-400 shrink-0" />
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-orange-300">
+                    S-Rank Shinobi Exam
+                  </span>
+                </span>
+                <span className="hidden sm:flex items-center gap-1.5 text-[11px] font-mono text-white/35">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  Live Trials Active
+                </span>
               </div>
 
-              {/* Dramatic Anime Game Title */}
-              <div className="space-y-1">
-                <div className="font-display text-xs sm:text-sm font-bold tracking-[0.35em] uppercase text-orange-400/90 flex items-center gap-2">
-                  <span>ナルト · 究極の試練</span>
-                  <span className="h-px w-12 bg-orange-500/40" />
-                  <span>THE ULTIMATE LORE CHALLENGE</span>
-                </div>
-
-                <h1 className="font-display text-5xl sm:text-7xl xl:text-8xl font-black uppercase tracking-tight text-white leading-[0.88] drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
-                  NARUTO<br />
-                  <span className="text-shimmer drop-shadow-[0_0_35px_rgba(255,122,26,0.5)]">
-                    ULTIMATE
+              {/* Main title — word-by-word cinematic reveal */}
+              <div className="overflow-hidden">
+                <h1 className="font-display font-black uppercase leading-[0.86] tracking-tight">
+                  {/* Line 1 */}
+                  <span
+                    className="animate-hero-word delay-150 block"
+                    style={{ fontSize: 'clamp(48px, 9vw, 108px)' }}
+                  >
+                    <span className="text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.9)]">
+                      Naruto
+                    </span>
                   </span>
-                  <span className="text-white text-4xl sm:text-6xl xl:text-7xl ml-3">
-                    QUIZ
+                  {/* Line 2 — shimmer accent */}
+                  <span
+                    className="animate-hero-word delay-250 block"
+                    style={{ fontSize: 'clamp(48px, 9vw, 108px)' }}
+                  >
+                    <span
+                      className="text-shimmer"
+                      style={{ filter: 'drop-shadow(0 0 32px rgba(255,122,26,0.45))' }}
+                    >
+                      Ultimate
+                    </span>
+                  </span>
+                  {/* Line 3 */}
+                  <span
+                    className="animate-hero-word delay-350 block"
+                    style={{ fontSize: 'clamp(48px, 9vw, 108px)' }}
+                  >
+                    <span className="text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.9)]">
+                      Quiz
+                    </span>
                   </span>
                 </h1>
               </div>
 
-              {/* Subtitle / Shinobi Lore Invitation */}
-              <p className="text-white/75 text-sm sm:text-base leading-relaxed max-w-xl font-medium">
-                Climb from an unranked Academy Student to the <strong className="text-amber-300">Seventh Hokage</strong>. 
-                Answer on your first strike for the <strong className="text-orange-400">2× Chakra Multiplier (200 pts)</strong>, unlock stage milestones, and etch your name on the Great Stone Face.
-              </p>
-
-              {/* Tactical Mission Briefing HUD Card */}
-              <div className="rounded-3xl border border-white/12 bg-[#171324]/85 p-4 sm:p-5 backdrop-blur-xl shadow-2xl relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 rounded-full blur-2xl pointer-events-none" />
-
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-3 border-b border-white/8 pb-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-500/20 text-orange-400 border border-orange-500/30">
-                      <Crosshair className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-white/50">
-                        Current Mission Target
-                      </div>
-                      <div className="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-                        <span>Level {activeLevel} of 50</span>
-                        <span className="text-white/30">·</span>
-                        <span className="text-orange-400">{activeStage.title}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-lg bg-orange-500/15 border border-orange-500/30 px-2 py-0.5 font-mono text-[11px] font-bold text-orange-300">
-                      {activeStage.difficulty}
-                    </span>
-                    <span className="font-mono text-xs font-bold text-emerald-400">
-                      {completedCount}/50 Cleared
-                    </span>
-                  </div>
-                </div>
-
-                {/* Progress Visual Bar */}
-                <div className="space-y-1.5">
-                  <div className="flex justify-between text-[11px] text-white/60 font-mono">
-                    <span className="flex items-center gap-1.5 text-amber-300 font-bold">
-                      <Zap className="h-3.5 w-3.5 text-amber-400" />
-                      First-Strike 2X Multiplier Ready
-                    </span>
-                    <span>{percentComplete}% Completed</span>
-                  </div>
-                  <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-orange-500 via-amber-400 to-emerald-400 rounded-full transition-all duration-700 shadow-[0_0_12px_rgba(255,122,26,0.6)]"
-                      style={{ width: `${Math.max(percentComplete, completedCount > 0 ? 3 : 0)}%` }}
-                    />
-                  </div>
-                </div>
+              {/* Thin decorative rule */}
+              <div className="animate-fade-up delay-400 flex items-center gap-4 w-full max-w-sm">
+                <div className="hero-rule flex-1" />
+                <SharinganEmblem size={18} spinning className="shrink-0 opacity-70" />
+                <div className="hero-rule flex-1" />
               </div>
 
-              {/* Command Action Launchpad */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                {/* Main Play / Continue Action */}
-                <button
-                  type="button"
-                  onClick={onStartNewOrContinue}
-                  className="btn-primary inline-flex items-center gap-3 px-8 sm:px-10 py-4 sm:py-4.5 rounded-2xl text-sm sm:text-base font-bold shadow-[0_6px_30px_rgba(255,122,26,0.55)] cursor-pointer group active:scale-98"
-                >
-                  <Play className="h-5 w-5 fill-current shrink-0 transition-transform group-hover:scale-115" />
-                  <span>
-                    {hasProgress ? `RESUME MISSION — LV.${activeLevel}` : 'BEGIN SHINOBI TRIAL'}
-                  </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
-                </button>
+              {/* Supporting copy */}
+              <p
+                className="animate-fade-up delay-450 text-white/65 leading-relaxed max-w-[500px]"
+                style={{ fontSize: 'clamp(14px, 1.4vw, 16px)' }}
+              >
+                Ascend from Academy Student to&nbsp;
+                <strong className="text-amber-300 font-semibold">Hokage</strong>&nbsp;
+                across 50 lore trials. Answer on your first strike and activate the&nbsp;
+                <strong className="text-orange-400 font-semibold">2× Chakra Multiplier&nbsp;(200 pts)</strong>.
+                Progress saves automatically — your rank is permanent.
+              </p>
 
-                {/* Scroll to Map */}
-                <button
-                  type="button"
-                  onClick={scrollToTrials}
-                  className="btn-secondary inline-flex items-center gap-2 px-5 py-4 rounded-2xl text-xs sm:text-sm font-bold cursor-pointer"
-                >
-                  <Compass className="h-4 w-4 text-orange-400" />
-                  <span>50 Trials Map</span>
-                  <ArrowDown className="h-3.5 w-3.5 text-white/50" />
-                </button>
-
-                {/* Profile Shortcut */}
+              {/* Player status mini-bar */}
+              <div
+                className="animate-fade-up delay-500 flex flex-wrap items-center gap-2.5"
+              >
+                {/* Avatar + name */}
                 <button
                   type="button"
                   onClick={onOpenProfile}
-                  className="btn-secondary inline-flex items-center gap-2 px-4 py-4 rounded-2xl text-xs sm:text-sm font-semibold cursor-pointer text-white/80"
-                  title="Customize Ninja Appearance"
+                  className="flex items-center gap-2.5 rounded-2xl px-3 py-2 cursor-pointer transition-all duration-200 hover:bg-white/8 group"
+                  style={{ border: '1px solid rgba(255,255,255,0.1)' }}
+                  aria-label="Open player profile"
                 >
-                  <User className="h-4 w-4" />
-                  <span className="hidden sm:inline">Dossier</span>
+                  <ShinobiAvatarDisplay
+                    avatarId={profile.avatarId}
+                    avatarBgId={profile.avatarBgId}
+                    frameId={profile.frameId}
+                    size="sm"
+                  />
+                  <div className="text-left">
+                    <div className="text-[11px] text-white/40 font-mono leading-none mb-0.5">{profile.playerId}</div>
+                    <div className="text-xs font-bold text-white/85 group-hover:text-white transition-colors leading-none">
+                      {profile.playerName}
+                    </div>
+                  </div>
+                  <RankBadge rank={rank} className="ml-1 hidden sm:flex" />
                 </button>
 
-                {/* Victory Button (if game beaten) */}
+                {/* Score chip */}
+                <div className="flex items-center gap-1.5 rounded-xl px-3 py-1.5"
+                  style={{ background: 'rgba(255,122,26,0.12)', border: '1px solid rgba(255,122,26,0.22)' }}>
+                  <Trophy className="h-3.5 w-3.5 text-orange-400 shrink-0" />
+                  <span className="font-mono text-xs font-bold text-orange-100 tabular-nums">
+                    {animatedScore.toLocaleString()}
+                  </span>
+                </div>
+
+                {/* Coin chip */}
+                <div className="flex items-center gap-1.5 rounded-xl px-3 py-1.5"
+                  style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.22)' }}>
+                  <ShinobiCoinIcon size={14} />
+                  <span className="font-mono text-xs font-bold text-amber-200 tabular-nums">
+                    {animatedCoins.toLocaleString()}
+                  </span>
+                </div>
+
+                {/* Gem chip */}
+                <div className="flex items-center gap-1.5 rounded-xl px-3 py-1.5"
+                  style={{ background: 'rgba(14,165,233,0.12)', border: '1px solid rgba(14,165,233,0.22)' }}>
+                  <ChakraGemIcon size={14} />
+                  <span className="font-mono text-xs font-bold text-sky-200 tabular-nums">
+                    {animatedGems.toLocaleString()}
+                  </span>
+                </div>
+              </div>
+
+              {/* CTA row */}
+              <div className="animate-fade-up delay-600 flex flex-wrap items-center gap-3">
+                {/* Primary CTA */}
+                <button
+                  type="button"
+                  onClick={onStartNewOrContinue}
+                  className="btn-hero-cta inline-flex items-center gap-3 rounded-2xl px-7 py-4 text-sm sm:text-base font-black group"
+                >
+                  <Play className="h-5 w-5 fill-current shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                  <span>
+                    {hasProgress
+                      ? `Resume — Level ${activeLevel}`
+                      : 'Begin Shinobi Trial'}
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
+                </button>
+
+                {/* Secondary — scroll to map */}
+                <button
+                  type="button"
+                  onClick={scrollToMap}
+                  className="btn-secondary inline-flex items-center gap-2 rounded-2xl px-5 py-4 text-sm font-bold"
+                >
+                  <span>50 Trials Map</span>
+                  <ChevronDown className="h-4 w-4 text-orange-400 shrink-0" />
+                </button>
+
+                {/* Victory CTA */}
                 {progress.hasCompletedAll && (
                   <button
                     type="button"
                     onClick={onOpenVictory}
-                    className="btn-gold inline-flex items-center gap-2 px-5 py-4 rounded-2xl text-xs sm:text-sm font-bold shadow-lg cursor-pointer"
+                    className="btn-gold inline-flex items-center gap-2 rounded-2xl px-5 py-4 text-sm font-bold"
                   >
-                    <Award className="h-4 w-4" />
-                    <span>Hokage Victory</span>
+                    <Award className="h-4 w-4 shrink-0" />
+                    <span>Hokage Record</span>
                   </button>
                 )}
 
-                {/* Reset Option */}
+                {/* Reset — ghost icon button */}
                 {hasProgress && (
                   <button
                     type="button"
                     onClick={onRequestReset}
-                    className="p-3.5 rounded-2xl border border-white/10 bg-white/5 hover:bg-red-500/10 hover:border-red-500/30 text-white/40 hover:text-red-400 transition-colors cursor-pointer"
-                    title="Reset Game Progress"
+                    title="Reset game progress"
+                    className="h-[52px] w-[52px] rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer group"
+                    style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}
                   >
-                    <RotateCcw className="h-4 w-4" />
+                    <RotateCcw className="h-4 w-4 text-white/35 group-hover:text-red-400 transition-colors" />
                   </button>
                 )}
               </div>
+
+              {/* Quick stats strip — 4 pillars */}
+              <div
+                className="animate-fade-up delay-700 grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1"
+              >
+                {[
+                  { n: '50',   label: 'Progressive Trials',    color: '#ff7a1a' },
+                  { n: '2×',   label: 'First-Strike Bonus',    color: '#fbbf24' },
+                  { n: '200',  label: 'Max Points Per Level',   color: '#10b981' },
+                  { n: '∞',    label: 'Auto-Saved Progress',    color: '#38bdf8' },
+                ].map(({ n, label, color }) => (
+                  <div
+                    key={label}
+                    className="rounded-xl px-3 py-2.5 flex items-center gap-2.5 transition-all duration-200 hover:bg-white/5"
+                    style={{ border: '1px solid rgba(255,255,255,0.08)' }}
+                  >
+                    <span
+                      className="font-display font-black text-xl tabular-nums leading-none shrink-0"
+                      style={{ color }}
+                    >
+                      {n}
+                    </span>
+                    <span className="text-[11px] text-white/50 leading-tight font-medium">{label}</span>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            {/* ── RIGHT COLUMN: DOMINANT NARUTO CHARACTER ARTWORK & BADGE (5 cols) ── */}
-            <div className="lg:col-span-5 relative flex items-center justify-center">
-              {/* Character Background Chakra Radial Ring */}
+            {/* ── RIGHT: CHARACTER ARTWORK PANEL ───────────────────────── */}
+            <div className="relative hidden lg:flex items-center justify-center">
+
+              {/* Pulsing ambient halo */}
               <div
-                className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full opacity-40 animate-chakra-pulse pointer-events-none"
+                className="animate-halo-breathe pointer-events-none absolute inset-0 rounded-full"
                 style={{
-                  background:
-                    'radial-gradient(circle, rgba(255,122,26,0.6) 0%, rgba(245,158,11,0.3) 40%, transparent 70%)',
+                  background: 'radial-gradient(circle at 50% 55%, rgba(255,120,0,0.28) 0%, rgba(220,38,38,0.12) 45%, transparent 70%)',
                 }}
               />
 
-              {/* Concentric Decorative Shinobi Ring */}
-              <div className="absolute w-[320px] h-[320px] sm:w-[420px] sm:h-[420px] rounded-full border border-orange-500/25 border-dashed animate-sharingan-fast pointer-events-none opacity-40" />
-              <div className="absolute w-[260px] h-[260px] sm:w-[340px] sm:h-[340px] rounded-full border border-amber-400/20 pointer-events-none opacity-30" />
+              {/* Outer orbit ring */}
+              <div
+                className="animate-ring-orbit pointer-events-none absolute"
+                style={{
+                  width: '110%',
+                  height: '110%',
+                  borderRadius: '50%',
+                  border: '1px dashed rgba(255,122,26,0.18)',
+                }}
+              />
+              {/* Inner counter-orbit */}
+              <div
+                className="animate-ring-orbit-rev pointer-events-none absolute"
+                style={{
+                  width: '80%',
+                  height: '80%',
+                  borderRadius: '50%',
+                  border: '1px solid rgba(251,191,36,0.1)',
+                }}
+              />
 
-              {/* Main Character Showcase Frame */}
-              <div className="relative z-10 w-full max-w-[340px] sm:max-w-[400px]">
-                {/* Character Portrait Card with Multi-layered Shadow & Gold Trim */}
-                <div className="relative overflow-hidden rounded-[2.5rem] border-2 border-orange-500/50 bg-[#161221] shadow-[0_20px_60px_rgba(0,0,0,0.8),0_0_30px_rgba(255,122,26,0.3)] group">
-                  {/* Character Image */}
-                  <div className="relative h-[380px] sm:h-[440px] overflow-hidden">
-                    <img
-                      src="/src/assets/images/avatar_uzumaki_hero_1795373260680.jpg"
-                      alt="Naruto Uzumaki - Seventh Hokage"
-                      className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                    />
-
-                    {/* Dramatic Bottom Fade Overlay */}
-                    <div
-                      className="absolute inset-0"
-                      style={{
-                        background:
-                          'linear-gradient(180deg, transparent 40%, rgba(18,15,27,0.7) 70%, #120f1b 100%)',
-                      }}
-                    />
-
-                    {/* Top Leaf Shinobi Metal Badge */}
-                    <div className="absolute top-4 left-4 flex items-center gap-2 rounded-2xl bg-black/75 px-3.5 py-1.5 backdrop-blur-md border border-orange-500/40 shadow-lg">
-                      <KonohaLeafSymbol size={18} className="text-orange-400" />
-                      <span className="font-mono text-xs font-bold text-white tracking-wider">
-                        UZUMAKI NARUTO
-                      </span>
-                    </div>
-
-                    {/* Spinning Sharingan Accent in Corner */}
-                    <div className="absolute top-4 right-4 opacity-75">
-                      <SharinganEmblem size={26} spinning />
-                    </div>
-
-                    {/* Bottom Shinobi Motto */}
-                    <div className="absolute bottom-4 inset-x-4 text-center">
-                      <p className="text-xs italic text-amber-200/90 font-medium drop-shadow-md">
-                        "I never go back on my word. That is my ninja way!"
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Character Card Footer / Active Operative Status */}
-                  <div className="p-4 bg-[#14101e] border-t border-white/10 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <ShinobiAvatarDisplay
-                        avatarId={profile.avatarId}
-                        avatarBgId={profile.avatarBgId}
-                        frameId={profile.frameId}
-                        size="sm"
-                      />
-                      <div>
-                        <div className="text-[10px] font-mono text-white/50 uppercase">Active Operative</div>
-                        <div className="text-xs font-bold text-white truncate max-w-[120px]">
-                          {profile.playerName}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="text-right">
-                      <RankBadge rank={rank} />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Decorative Floating Achievement Chip */}
-                <div className="absolute -bottom-4 -left-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 p-px shadow-xl animate-float-y">
-                  <div className="rounded-[15px] bg-[#1a1424] px-3.5 py-2 flex items-center gap-2">
-                    <Trophy className="h-4 w-4 text-amber-400" />
-                    <div>
-                      <div className="text-[9px] font-mono font-bold uppercase text-white/50">
-                        Score Record
-                      </div>
-                      <div className="text-xs font-mono font-bold text-amber-200 tabular-nums">
-                        {animatedScore.toLocaleString()} pts
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Decorative Floating Gem Chip */}
+              {/* Main artwork card */}
+              <div
+                className="animate-card-reveal delay-300 relative z-10 overflow-hidden group cursor-pointer"
+                style={{
+                  borderRadius: '2.25rem',
+                  border: '1.5px solid rgba(255,122,26,0.35)',
+                  boxShadow: [
+                    '0 0 0 1px rgba(255,122,26,0.12)',
+                    '0 24px 70px rgba(0,0,0,0.75)',
+                    '0 0 60px rgba(255,90,0,0.18)',
+                  ].join(', '),
+                  width: '100%',
+                  maxWidth: '400px',
+                }}
+                onClick={onOpenProfile}
+              >
+                {/* Scan-line shimmer — purely CSS */}
                 <div
-                  className="absolute -top-3 -right-3 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-500 p-px shadow-xl animate-float-y"
-                  style={{ animationDelay: '1.8s' }}
-                >
-                  <div className="rounded-[15px] bg-[#1a1424] px-3 py-1.5 flex items-center gap-2">
-                    <ChakraGemIcon size={14} />
-                    <span className="text-xs font-mono font-bold text-sky-200">
-                      {animatedGems.toLocaleString()} Gems
+                  className="pointer-events-none absolute z-20 inset-x-0 h-[2px] opacity-0 group-hover:opacity-100"
+                  style={{
+                    background: 'linear-gradient(90deg, transparent 0%, rgba(255,200,100,0.6) 50%, transparent 100%)',
+                    animation: 'none',
+                    top: '30%',
+                    transition: 'opacity 0.3s',
+                  }}
+                />
+
+                {/* Character photo */}
+                <div className="relative overflow-hidden" style={{ height: 'clamp(320px, 42vh, 420px)' }}>
+                  <img
+                    src="/src/assets/images/avatar_uzumaki_hero_1795373260680.jpg"
+                    alt="Naruto Uzumaki — Seventh Hokage"
+                    className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]"
+                    loading="eager"
+                  />
+
+                  {/* Cinematic bottom vignette */}
+                  <div
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                      background: 'linear-gradient(180deg, transparent 45%, rgba(12,9,20,0.6) 72%, #0c0914 100%)',
+                    }}
+                  />
+
+                  {/* Top-left ID badge */}
+                  <div
+                    className="absolute top-4 left-4 flex items-center gap-2 rounded-xl px-3 py-1.5"
+                    style={{
+                      background: 'rgba(0,0,0,0.72)',
+                      border: '1px solid rgba(255,122,26,0.4)',
+                      backdropFilter: 'blur(10px)',
+                    }}
+                  >
+                    <KonohaLeafSymbol size={14} className="text-orange-400 shrink-0" />
+                    <span className="font-mono text-[11px] font-bold text-white tracking-widest">
+                      UZUMAKI · VII
                     </span>
                   </div>
+
+                  {/* Top-right Sharingan */}
+                  <div className="absolute top-4 right-4 opacity-80">
+                    <SharinganEmblem size={28} spinning />
+                  </div>
+
+                  {/* Bottom quote */}
+                  <div className="absolute bottom-3 inset-x-4 text-center">
+                    <p className="text-[11px] italic text-amber-100/70 leading-snug font-medium">
+                      "I never go back on my word — that is my ninja way!"
+                    </p>
+                  </div>
+                </div>
+
+                {/* Card footer — player identity strip */}
+                <div
+                  className="flex items-center justify-between gap-3 px-5 py-3.5"
+                  style={{ background: '#0d0a16', borderTop: '1px solid rgba(255,255,255,0.08)' }}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <ShinobiAvatarDisplay
+                      avatarId={profile.avatarId}
+                      avatarBgId={profile.avatarBgId}
+                      frameId={profile.frameId}
+                      size="sm"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-[10px] text-white/35 font-mono uppercase tracking-wider">Your Operative</div>
+                      <div className="text-xs font-bold text-white/90 truncate">{profile.playerName}</div>
+                    </div>
+                  </div>
+                  <RankBadge rank={rank} />
+                </div>
+              </div>
+
+              {/* Floating score badge — bottom-left */}
+              <div
+                className="animate-badge-float absolute -bottom-2 -left-4 z-20 rounded-2xl p-px cursor-default select-none"
+                style={{
+                  background: 'linear-gradient(135deg, #f59e0b, #ea580c)',
+                  boxShadow: '0 8px 24px rgba(245,158,11,0.4)',
+                }}
+              >
+                <div
+                  className="rounded-[14px] flex items-center gap-2 px-3.5 py-2"
+                  style={{ background: '#16111f' }}
+                >
+                  <Trophy className="h-4 w-4 text-amber-400 shrink-0" />
+                  <div>
+                    <div className="text-[9px] font-mono text-white/40 uppercase">Score</div>
+                    <div className="text-xs font-mono font-black text-amber-200 tabular-nums leading-tight">
+                      {animatedScore.toLocaleString()}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Floating gem badge — top-right */}
+              <div
+                className="animate-badge-float-alt absolute -top-2 -right-4 z-20 rounded-2xl p-px cursor-default select-none"
+                style={{
+                  background: 'linear-gradient(135deg, #38bdf8, #6366f1)',
+                  boxShadow: '0 8px 24px rgba(99,102,241,0.35)',
+                }}
+              >
+                <div
+                  className="rounded-[14px] flex items-center gap-2 px-3 py-1.5"
+                  style={{ background: '#16111f' }}
+                >
+                  <ChakraGemIcon size={14} />
+                  <span className="text-xs font-mono font-black text-sky-200 tabular-nums">
+                    {animatedGems.toLocaleString()}
+                  </span>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* ── Layer 3: Editorial Shinobi Pillars Strip (Hero Footer) ── */}
-        <div className="relative z-10 border-t border-white/10 bg-[#120f1b]/90 backdrop-blur-md">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-left">
-              {/* Pillar 1 */}
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 border border-orange-500/30 text-orange-400 font-mono font-bold text-xs">
-                  01
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-white uppercase tracking-wide">
-                    50 Progressive Trials
+          {/* ── PROGRESS BAR + STAGE INFO ─────────────────────────────── */}
+          <div
+            className="animate-fade-up delay-800 relative z-10 mx-0 mt-6 mb-0 rounded-2xl sm:rounded-3xl overflow-hidden"
+            style={{
+              background: 'rgba(14,10,22,0.78)',
+              border: '1px solid rgba(255,255,255,0.09)',
+              backdropFilter: 'blur(20px)',
+            }}
+          >
+            <div className="px-5 sm:px-7 pt-4 pb-5">
+              {/* Top row */}
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className="h-7 w-7 rounded-lg flex items-center justify-center shrink-0"
+                    style={{ background: 'rgba(255,122,26,0.18)', border: '1px solid rgba(255,122,26,0.3)' }}
+                  >
+                    <Zap className="h-3.5 w-3.5 text-orange-400" />
                   </div>
-                  <div className="text-[11px] text-white/50">Academy to 4th Great Ninja War</div>
+                  <div>
+                    <span className="text-xs font-bold text-white/85">
+                      Level {activeLevel}
+                    </span>
+                    <span className="text-white/30 mx-1.5">·</span>
+                    <span className="text-xs text-orange-400 font-semibold">{activeStage.title}</span>
+                    <span className="text-white/30 mx-1.5">·</span>
+                    <span className="text-[11px] text-white/40 font-mono">{activeStage.difficulty}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <span className="text-[11px] font-mono text-emerald-400 font-bold">
+                    {completedCount} / 50 cleared
+                  </span>
+                  <span className="text-[11px] font-mono text-white/35 font-semibold">
+                    {percentComplete}%
+                  </span>
                 </div>
               </div>
 
-              {/* Pillar 2 */}
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 font-mono font-bold text-xs">
-                  02
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-white uppercase tracking-wide">
-                    2 Attempts Per Trial
-                  </div>
-                  <div className="text-[11px] text-white/50">Sharingan seals protect your life</div>
-                </div>
-              </div>
-
-              {/* Pillar 3 */}
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono font-bold text-xs">
-                  03
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-white uppercase tracking-wide">
-                    2X Score Multiplier
-                  </div>
-                  <div className="text-[11px] text-white/50">200 pts & 20 coins on 1st attempt</div>
-                </div>
-              </div>
-
-              {/* Pillar 4 */}
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 font-mono font-bold text-xs">
-                  04
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-white uppercase tracking-wide">
-                    Stage Gem Milestones
-                  </div>
-                  <div className="text-[11px] text-white/50">Gem bonuses at Lv. 15, 30, 45, 50</div>
-                </div>
+              {/* Progress track */}
+              <div
+                className="relative h-2 rounded-full overflow-hidden"
+                style={{ background: 'rgba(255,255,255,0.08)' }}
+              >
+                <div
+                  className="absolute left-0 top-0 h-full rounded-full transition-all duration-700"
+                  style={{
+                    width: `${Math.max(percentComplete, completedCount > 0 ? 2 : 0)}%`,
+                    background: 'linear-gradient(90deg, #ff7a1a 0%, #fbbf24 50%, #10b981 100%)',
+                    boxShadow: '0 0 10px rgba(255,122,26,0.55)',
+                  }}
+                />
+                {/* Milestone ticks at 30%, 60%, 90% */}
+                {[30, 60, 90].map((pct) => (
+                  <div
+                    key={pct}
+                    className="absolute top-0 bottom-0 w-px opacity-30"
+                    style={{ left: `${pct}%`, background: 'rgba(255,255,255,0.4)' }}
+                  />
+                ))}
               </div>
             </div>
+
+            {/* Scroll-down hint */}
+            <button
+              type="button"
+              onClick={scrollToMap}
+              className="w-full flex items-center justify-center gap-2 py-2.5 text-[11px] font-mono text-white/30 hover:text-orange-400 transition-colors cursor-pointer"
+              style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
+            >
+              <span>View all 50 trials</span>
+              <ChevronDown className="h-3.5 w-3.5" />
+            </button>
           </div>
+
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════════════════
-          50-LEVEL PROGRESSION MAP SECTION
-         ═══════════════════════════════════════════════════════════════════════ */}
-      <section className="py-12 sm:py-16 bg-[#0c0a10]" aria-labelledby="progression-map-heading">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/5 border border-white/10 px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-orange-400 mb-3">
-              <KonohaLeafSymbol size={14} className="text-orange-400" />
+      {/* ── Lore Marquee Strip ───────────────────────────────────────────── */}
+      <div
+        className="relative overflow-hidden"
+        style={{
+          background: 'linear-gradient(90deg, #ff7a1a 0%, #ea580c 35%, #dc2626 65%, #ea580c 85%, #ff7a1a 100%)',
+          height: '36px',
+        }}
+        aria-hidden="true"
+      >
+        <div
+          className="animate-marquee-left absolute flex items-center gap-10 h-full px-6 whitespace-nowrap"
+          style={{ width: 'max-content' }}
+        >
+          {Array.from({ length: 4 }).flatMap(() => [
+            '🍥 Naruto Ultimate Quiz',
+            '⚡ 2× First-Strike Bonus',
+            '🏆 50 Progressive Trials',
+            '💎 Gem Milestones at Lv 15 · 30 · 45 · 50',
+            '🔥 Academy Student → Hokage',
+            '👁 Test Your Shinobi Knowledge',
+            '🌿 Will of Fire Initiative',
+          ]).map((item, i) => (
+            <span key={i} className="text-white/90 font-bold text-xs font-mono tracking-widest uppercase">
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          50-LEVEL PROGRESSION MAP
+         ═══════════════════════════════════════════════════════════════════ */}
+      <section
+        id="trial-map"
+        className="py-14 sm:py-20"
+        style={{ background: '#0c0a10' }}
+        aria-labelledby="trial-map-heading"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 xl:px-12">
+
+          {/* Section header */}
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <div
+              className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-4 text-xs font-bold uppercase tracking-widest text-orange-400"
+              style={{ background: 'rgba(255,122,26,0.1)', border: '1px solid rgba(255,122,26,0.2)' }}
+            >
+              <KonohaLeafSymbol size={13} className="text-orange-400" />
               <span>Interactive Progression Grid</span>
             </div>
             <h2
-              id="progression-map-heading"
+              id="trial-map-heading"
               className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold uppercase text-white tracking-wide mb-3"
             >
-              The Shinobi Trials Map
+              The 50 Shinobi Trials
             </h2>
-            <p className="text-sm sm:text-base text-white/60">
-              Conquer 50 levels across four stages. Click any unlocked level to play or replay.
+            <p className="text-sm sm:text-base text-white/55">
+              Conquer every stage from Academy Graduation to the Fourth Great Ninja War.
+              Click any unlocked level to play or replay.
             </p>
           </div>
 
-          {/* 4 Stage Sections */}
-          <div className="space-y-8">
-            {STAGES.map((stage) => {
+          {/* Stage columns */}
+          <div className="space-y-6">
+            {STAGES.map((stage, stageIdx) => {
               const levels = Array.from(
                 { length: stage.endLevel - stage.startLevel + 1 },
-                (_, i) => stage.startLevel + i
+                (_, i) => stage.startLevel + i,
               );
-              const stageCompletedCount = levels.filter((lvl) =>
-                progress.completedLevels.includes(lvl)
-              ).length;
-              const isStageFullyComplete = stageCompletedCount === levels.length;
+              const stageCleared = levels.filter((l) => progress.completedLevels.includes(l)).length;
+              const stagePct     = Math.round((stageCleared / levels.length) * 100);
+              const isFullClear  = stageCleared === levels.length;
 
               return (
                 <div
                   key={stage.difficulty}
-                  className="surface-dark-card rounded-3xl overflow-hidden border border-white/12 shadow-xl"
+                  className="surface-dark-card rounded-3xl overflow-hidden"
+                  style={{
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+                  }}
                 >
-                  {/* Stage Header Strip */}
-                  <div className="relative px-5 py-4 sm:px-7 sm:py-5 border-b border-white/10 bg-gradient-to-r from-white/5 to-transparent flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/20 border border-orange-400/40 text-orange-400 font-bold">
-                        <Flame className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-orange-400 font-mono">
-                            {stage.rangeLabel}
-                          </span>
-                          <span className="text-white/30">·</span>
-                          <span className="text-xs font-bold text-white/70">{stage.difficulty}</span>
+                  {/* Stage header */}
+                  <div
+                    className="relative overflow-hidden"
+                    style={{ background: '#151120' }}
+                  >
+                    {/* Faint stage artwork tint */}
+                    <ImageWithFallback
+                      src={stage.imageSrc}
+                      alt=""
+                      className="absolute inset-0 h-full w-full object-cover opacity-[0.12] pointer-events-none"
+                    />
+                    <div className="relative flex flex-wrap items-center justify-between gap-4 px-5 sm:px-7 py-4 sm:py-5">
+                      <div className="flex items-center gap-3 sm:gap-4">
+                        <div
+                          className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-2xl shrink-0 font-display font-black text-lg"
+                          style={{
+                            background: `linear-gradient(135deg, ${stage.accentHex}30, ${stage.accentHex}10)`,
+                            border: `1.5px solid ${stage.accentHex}50`,
+                            color: stage.accentHex,
+                          }}
+                        >
+                          {stageIdx + 1}
                         </div>
-                        <h3 className="font-display text-xl sm:text-2xl font-bold uppercase text-white">
-                          {stage.title}
-                          <span className="ml-2.5 text-xs text-white/40 font-normal font-sans">
-                            {stage.japaneseSubtitle}
-                          </span>
-                        </h3>
+                        <div>
+                          <div
+                            className="text-[10px] font-mono font-bold uppercase tracking-widest mb-0.5"
+                            style={{ color: stage.accentHex + 'cc' }}
+                          >
+                            {stage.rangeLabel} · {stage.difficulty}
+                          </div>
+                          <h3 className="font-display text-lg sm:text-2xl font-bold uppercase text-white leading-tight">
+                            {stage.title}
+                            <span className="ml-2 text-xs text-white/30 font-normal font-sans normal-case">
+                              {stage.japaneseSubtitle}
+                            </span>
+                          </h3>
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="flex items-center gap-3">
-                      <div className="text-right">
-                        <div className="font-mono text-sm font-bold text-white">
-                          {stageCompletedCount} / {levels.length} Cleared
+                      <div className="flex items-center gap-3 shrink-0">
+                        {/* Stage progress */}
+                        <div className="flex items-center gap-2">
+                          <div
+                            className="h-1.5 rounded-full overflow-hidden shrink-0"
+                            style={{ width: '72px', background: 'rgba(255,255,255,0.1)' }}
+                          >
+                            <div
+                              className="h-full rounded-full transition-all duration-700"
+                              style={{
+                                width: `${stagePct}%`,
+                                background: stage.accentHex,
+                                boxShadow: `0 0 6px ${stage.accentHex}80`,
+                              }}
+                            />
+                          </div>
+                          <span className="font-mono text-xs font-bold text-white/70 tabular-nums whitespace-nowrap">
+                            {stageCleared}/{levels.length}
+                          </span>
                         </div>
-                        <div className="text-[10px] text-white/50">
-                          {isStageFullyComplete ? '✓ Stage Mastered' : 'In Progress'}
-                        </div>
+
+                        {isFullClear && (
+                          <div
+                            className="flex h-7 w-7 items-center justify-center rounded-full"
+                            style={{ background: '#10b981', boxShadow: '0 0 12px rgba(16,185,129,0.5)' }}
+                          >
+                            <Check className="h-4 w-4 text-white stroke-[3]" />
+                          </div>
+                        )}
                       </div>
-                      {isStageFullyComplete && (
-                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-white shadow-md">
-                          <Check className="h-4 w-4 stroke-[3]" />
-                        </div>
-                      )}
                     </div>
                   </div>
 
-                  {/* Level Tiles Grid */}
-                  <div className="p-5 sm:p-7 bg-[#14111d]">
-                    <div className="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-15 gap-2 sm:gap-2.5">
+                  {/* Level tiles */}
+                  <div
+                    className="p-4 sm:p-6"
+                    style={{ background: '#100e1a' }}
+                  >
+                    <div
+                      className="grid gap-2"
+                      style={{
+                        gridTemplateColumns: 'repeat(auto-fill, minmax(52px, 1fr))',
+                      }}
+                    >
                       {levels.map((lvl) => {
                         const isCompleted = progress.completedLevels.includes(lvl);
-                        const isCurrent = lvl === activeLevel && !progress.hasCompletedAll;
-                        const isUnlocked = lvl <= progress.highestUnlockedLevel;
-                        const outcome = progress.levelOutcomes[lvl];
-                        const isFirstAttempt = outcome?.attemptSolved === 1;
-                        const isMilestone = lvl === 15 || lvl === 30 || lvl === 45 || lvl === 50;
+                        const isCurrent   = lvl === activeLevel && !progress.hasCompletedAll;
+                        const isUnlocked  = lvl <= progress.highestUnlockedLevel;
+                        const outcome     = progress.levelOutcomes[lvl];
+                        const is2x        = outcome?.attemptSolved === 1;
+                        const isMilestone = lvl % 15 === 0 || lvl === 50;
 
                         let tileClass = 'level-tile-locked';
-                        if (isCompleted) {
-                          tileClass = 'level-tile-cleared';
-                        } else if (isCurrent) {
-                          tileClass = 'level-tile-current';
-                        } else if (isUnlocked) {
-                          tileClass = 'level-tile-unlocked';
-                        }
+                        if (isCompleted) tileClass = 'level-tile-cleared';
+                        else if (isCurrent) tileClass = 'level-tile-current';
+                        else if (isUnlocked) tileClass = 'level-tile-unlocked';
 
                         return (
                           <button
                             key={lvl}
                             type="button"
                             disabled={!isUnlocked}
-                            onClick={() => onSelectLevel(lvl)}
-                            className={`group relative flex flex-col items-center justify-center rounded-xl p-2 h-14 sm:h-16 font-mono transition-all cursor-pointer ${tileClass}`}
-                            title={`Level ${lvl} ${
+                            onClick={() => isUnlocked && onSelectLevel(lvl)}
+                            className={`relative flex flex-col items-center justify-center rounded-xl h-14 font-mono transition-all cursor-pointer ${tileClass}`}
+                            title={
                               isCompleted
-                                ? `(Cleared - ${isFirstAttempt ? '2X First Try' : '2nd Try'})`
+                                ? `Level ${lvl} cleared${is2x ? ' — 2× first try' : ''}`
                                 : isUnlocked
-                                ? '(Unlocked)'
-                                : '(Locked)'
-                            }`}
+                                ? `Play Level ${lvl}`
+                                : `Locked — clear Level ${lvl - 1} first`
+                            }
                           >
-                            <span className="text-sm sm:text-base font-bold tabular-nums">
-                              {lvl}
-                            </span>
+                            <span className="text-sm font-bold tabular-nums leading-none">{lvl}</span>
 
                             {isCompleted && (
-                              <div className="mt-0.5 flex items-center gap-0.5 text-[10px] font-bold">
-                                <Check className="h-3 w-3 stroke-[3]" />
-                                {isFirstAttempt && <span className="text-[9px] text-amber-300">2×</span>}
+                              <div className="flex items-center gap-0.5 mt-0.5">
+                                <Check className="h-2.5 w-2.5 stroke-[3] shrink-0" />
+                                {is2x && <span className="text-[9px] text-amber-300 font-bold">2×</span>}
                               </div>
                             )}
 
-                            {!isUnlocked && <Lock className="h-3 w-3 text-white/30 mt-0.5" />}
+                            {!isUnlocked && !isCompleted && (
+                              <Lock className="h-2.5 w-2.5 mt-0.5 opacity-40" />
+                            )}
 
-                            {isMilestone && (
+                            {isMilestone && isUnlocked && (
                               <span
-                                className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-sky-500 shadow-md text-white"
-                                title="Gem Milestone Level"
+                                className="absolute -top-1.5 -right-1.5 h-4 w-4 rounded-full flex items-center justify-center"
+                                style={{ background: '#0ea5e9', boxShadow: '0 0 8px rgba(14,165,233,0.6)' }}
                               >
-                                <Sparkles className="h-2.5 w-2.5" />
+                                <Sparkles className="h-2.5 w-2.5 text-white" />
                               </span>
                             )}
                           </button>
@@ -593,33 +837,36 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             })}
           </div>
 
-          {/* Grid Legend Strip */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-xs text-white/60 bg-white/5 border border-white/10 rounded-2xl p-4">
-            <span className="flex items-center gap-2">
-              <span className="h-3.5 w-3.5 rounded-lg border-2 border-emerald-400 bg-emerald-500/30" />
-              <span>Cleared Level</span>
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="h-3.5 w-3.5 rounded-lg border-2 border-amber-400 bg-orange-500 text-white flex items-center justify-center text-[9px] font-bold">
-                ●
+          {/* Legend */}
+          <div
+            className="mt-8 flex flex-wrap items-center justify-center gap-5 text-xs text-white/50 rounded-2xl px-6 py-4"
+            style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}
+          >
+            {[
+              { color: '#10b981', label: 'Cleared' },
+              { color: '#ff7a1a', label: 'Current Mission' },
+              { color: 'rgba(255,255,255,0.3)', label: 'Unlocked' },
+              { color: 'rgba(255,255,255,0.08)', label: 'Locked', border: '1px solid rgba(255,255,255,0.08)' },
+              { color: '#0ea5e9', label: 'Gem Milestone', gem: true },
+            ].map(({ color, label, border, gem }) => (
+              <span key={label} className="flex items-center gap-2">
+                <span
+                  className="h-4 w-4 rounded-lg flex items-center justify-center shrink-0"
+                  style={{ background: color + (gem ? '' : '40'), border: border ?? `1.5px solid ${color}` }}
+                >
+                  {gem && <Sparkles className="h-2.5 w-2.5 text-white" />}
+                </span>
+                <span>{label}</span>
               </span>
-              <span>Current Mission</span>
-            </span>
+            ))}
             <span className="flex items-center gap-2">
-              <span className="h-3.5 w-3.5 rounded-lg border border-white/20 bg-white/10" />
-              <span>Unlocked Replayable</span>
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="h-3.5 w-3.5 rounded-lg border border-white/5 bg-white/5 flex items-center justify-center">
-                <Lock className="h-2.5 w-2.5 text-white/30" />
+              <span
+                className="h-4 w-4 rounded-lg flex items-center justify-center shrink-0"
+                style={{ background: 'rgba(251,191,36,0.3)', border: '1.5px solid #fbbf24' }}
+              >
+                <span className="text-[8px] font-bold text-amber-300">2×</span>
               </span>
-              <span>Locked Trial</span>
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="h-3.5 w-3.5 rounded-full bg-sky-500 flex items-center justify-center text-white">
-                <Sparkles className="h-2 w-2" />
-              </span>
-              <span>Milestone Gem Reward</span>
+              <span>First-Strike Clear</span>
             </span>
           </div>
         </div>
